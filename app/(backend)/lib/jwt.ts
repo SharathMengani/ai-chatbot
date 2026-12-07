@@ -1,8 +1,7 @@
 import jwt from "jsonwebtoken";
 export interface TokenPayload {
-    id: string;
+    userId: string;
     email: string;
-    name?: string;
 }
 const JWT_SECRET = process.env.JWT_SECRET!;
 const REFRESH_SECRET = process.env.REFRESH_SECRET!;

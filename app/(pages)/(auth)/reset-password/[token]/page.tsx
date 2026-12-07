@@ -78,7 +78,7 @@ export default function ResetPasswordPage() {
                     {/* New Password */}
                     <div>
                         <input
-                            type="text"
+                            type="password"
                             placeholder="New Password"
                             {...register("newPassword")}
                             className="w-full rounded-xl border dark:border-white/10 dark:bg-white/5 border-black/10 bg-black/5 px-4 py-3 outline-none"
@@ -93,7 +93,7 @@ export default function ResetPasswordPage() {
                     {/* Confirm Password */}
                     <div>
                         <input
-                            type="text"
+                            type="password"
                             placeholder="Confirm Password"
                             {...register("confirmPassword")}
                             className="w-full rounded-xl border dark:border-white/10 dark:bg-white/5 border-black/10 bg-black/5 px-4 py-3 outline-none"

@@ -1,33 +1,52 @@
 // app/api/profile/delete-image/route.ts
 
 import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/(backend)/lib/auth";
 import { connectDB } from "@/app/(backend)/lib/mongodb";
 import { User } from "@/app/(backend)/models/User";
 
-function extractGitHubPath(imageUrl: string) {
-  // Convert raw URL → repo path
-  if (imageUrl.startsWith("http")) {
-    const url = new URL(imageUrl);
+function extractGitHubPath(imageUrl: string): string | null {
+  try {
+    let path = imageUrl;
+    if (imageUrl.startsWith("http")) {
+      const url = new URL(imageUrl);
+      if (url.hostname !== "raw.githubusercontent.com") {
+        return null;
+      }
+      // /owner/repo/branch/path/to/file
+      const parts = url.pathname.split("/");
+      path = parts.slice(4).join("/");
+    } else {
+      path = imageUrl.replace(/^\/+/, "");
+    }
 
-    // /owner/repo/branch/path/to/file
-    const parts = url.pathname.split("/");
+    if (!path.startsWith("profile-images/") || path.includes("..")) {
+      return null;
+    }
 
-    // remove: ["", owner, repo, "main"]
-    return parts.slice(4).join("/");
+    return path;
+  } catch {
+    return null;
   }
-
-  // already a path
-  return imageUrl.replace(/^\/+/, "");
 }
 
 export async function POST(req: Request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     await connectDB();
 
-    const { email, imageUrl } = await req.json();
-    if (!email || !imageUrl) {
+    const { imageUrl } = await req.json();
+    if (!imageUrl) {
       return NextResponse.json(
-        { error: "Missing email or imageUrl" },
+        { error: "Missing imageUrl" },
         { status: 400 }
       );
     }
@@ -37,6 +56,12 @@ export async function POST(req: Request) {
 
     // ✅ Convert URL → repo path
     const filePath = extractGitHubPath(imageUrl);
+    if (!filePath) {
+      return NextResponse.json(
+        { error: "Invalid image URL" },
+        { status: 400 }
+      );
+    }
 
     // 1. Get file SHA
     const fileRes = await fetch(
@@ -87,7 +112,7 @@ export async function POST(req: Request) {
 
     // 3. Update DB
     await User.findOneAndUpdate(
-      { email },
+      { email: session.user.email },
       { image: null }
     );
 

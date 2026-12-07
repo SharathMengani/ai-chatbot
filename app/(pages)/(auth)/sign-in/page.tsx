@@ -91,6 +91,7 @@ export default function SignInPage() {
 
                     <button aria-label="Sign In"
                         type="submit"
+                        disabled={isSubmitting}
                         className={`w-full rounded-xl ${userColor} py-3 font-medium  disabled:opacity-50`}
                     >
                         {isSubmitting ? 'Signing In...' : ' Sign In'}

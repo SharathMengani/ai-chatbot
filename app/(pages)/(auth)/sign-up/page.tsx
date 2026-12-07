@@ -5,15 +5,18 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SignUpFormData, signUpSchema } from "../../../schema/signUpSchema";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 import { useUserColor } from "@/app/context/UserColorContext";
 import { getColor } from "@/app/utils";
 
 
 export default function SignUpPage() {
+    const router = useRouter();
     const { userColor } = useUserColor()
     const {
         register,
         handleSubmit,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm<SignUpFormData>({
         resolver: zodResolver(signUpSchema),
@@ -34,10 +37,16 @@ export default function SignUpPage() {
 
             if (!response.ok) {
                 toast.error("Failed to create user:", { description: result.message });
+                return;
             }
+
+            toast.success("Account created successfully! Please sign in.");
+            reset();
+            router.push("/sign-in");
 
         } catch (error) {
             console.error("Error creating user:", error);
+            toast.error("Something went wrong. Please try again.");
         }
     };
 

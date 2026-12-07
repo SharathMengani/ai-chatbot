@@ -4,7 +4,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/(backend)/lib/auth";
 import { connectDB } from "@/app/(backend)/lib/mongodb";
 import { User } from "@/app/(backend)/models/User";
-import { verifyToken } from "../../lib/jwt";
 
 export async function GET() {
   try {
@@ -21,6 +20,13 @@ export async function GET() {
     const user = await User.findOne({
       email: session.user.email,
     });
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "User not found" },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({
       _id: user._id,

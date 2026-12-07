@@ -55,7 +55,6 @@ export default function ChangePasswordPage() {
             setLoading(true);
             const payload = {
                 newPassword: data.newPassword,
-                userEmail: user?.email,
                 ...(user?.hasPassword && {
                     currentPassword: data.currentPassword || '',
                 }),
@@ -69,9 +68,12 @@ export default function ChangePasswordPage() {
                 res.data.message || "Password updated successfully"
             );
             reset();
+            useProfileStore.setState((state) => ({
+                user: state.user ? { ...state.user, hasPassword: true } : state.user,
+            }));
 
         } catch (err: any) {
-            toast.error(err.message);
+            toast.error(err?.response?.data?.error || err.message || "Failed to update password");
         } finally {
             setLoading(false);
         }
@@ -100,7 +102,7 @@ export default function ChangePasswordPage() {
                     {user?.hasPassword && (
                         <div>
                             <input
-                                type="text"
+                                type="password"
                                 placeholder="Current Password"
                                 {...register("currentPassword")}
                                 className="w-full rounded-xl border dark:border-white/10 dark:bg-white/5 border-black/10 bg-black/5 px-4 py-3 outline-none"
@@ -116,7 +118,7 @@ export default function ChangePasswordPage() {
                     {/* New Password */}
                     <div>
                         <input
-                            type="text"
+                            type="password"
                             placeholder="New Password"
                             {...register("newPassword")}
                             className="w-full rounded-xl border dark:border-white/10 dark:bg-white/5 border-black/10 bg-black/5 px-4 py-3 outline-none"
@@ -131,7 +133,7 @@ export default function ChangePasswordPage() {
                     {/* Confirm Password */}
                     <div>
                         <input
-                            type="text"
+                            type="password"
                             placeholder="Confirm Password"
                             {...register("confirmPassword")}
                             className="w-full rounded-xl border dark:border-white/10 dark:bg-white/5 border-black/10 bg-black/5 px-4 py-3 outline-none"

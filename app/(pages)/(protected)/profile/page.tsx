@@ -33,13 +33,15 @@ export default function ProfilePage() {
     const handleUpload = async (
         e: React.ChangeEvent<HTMLInputElement>
     ) => {
-        setUploading(true);
         const file = e.target.files?.[0];
-
         if (!file) return;
 
-        await uploadImage(file);
-        setUploading(false);
+        setUploading(true);
+        try {
+            await uploadImage(file);
+        } finally {
+            setUploading(false);
+        }
     };
 
     if (loading) {

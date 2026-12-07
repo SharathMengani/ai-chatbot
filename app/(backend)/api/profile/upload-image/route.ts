@@ -3,13 +3,22 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/app/(backend)/lib/mongodb";
 import { User } from "@/app/(backend)/models/User";
+import { authOptions } from "@/app/(backend)/lib/auth";
 import { getServerSession } from "next-auth";
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ALLOWED_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
 
 export async function POST(req: Request) {
   try {
     await connectDB();
 
-    const session = await getServerSession();
+    const session = await getServerSession(authOptions);
 
     if (!session?.user?.email) {
       return NextResponse.json(
@@ -19,7 +28,7 @@ export async function POST(req: Request) {
     }
 
     const formData = await req.formData();
-    const file = formData.get("image") as File;
+    const file = formData.get("image") as File | null;
 
     if (!file) {
       return NextResponse.json(
@@ -28,10 +37,25 @@ export async function POST(req: Request) {
       );
     }
 
+    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+      return NextResponse.json(
+        { error: "Invalid file type. Only JPEG, PNG, WebP, and GIF are allowed." },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: "File size exceeds 5MB limit" },
+        { status: 400 }
+      );
+    }
+
+    const sanitizedName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const buffer = Buffer.from(await file.arrayBuffer());
     const base64 = buffer.toString("base64");
 
-    const fileName = `profile-images/${Date.now()}-${file.name}`;
+    const fileName = `profile-images/${Date.now()}-${sanitizedName}`;
 
     // 1. Upload to GitHub
     const githubRes = await fetch(
