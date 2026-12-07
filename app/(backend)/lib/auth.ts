@@ -100,6 +100,9 @@ export const authOptions = {
   callbacks: {
     async signIn({ user, account }: { user: any, account: any }) {
       if (account?.provider === "google" || account?.provider === "github") {
+        if (!user.email) {
+          return false;
+        }
         await connectDB();
 
         const existingUser = await User.findOne({

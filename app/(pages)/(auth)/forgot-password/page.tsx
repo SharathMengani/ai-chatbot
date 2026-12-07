@@ -41,8 +41,9 @@ export default function forgotPasswordPage() {
       }
       toast.success(result.message || "Password reset link sent to your email");
 
-    } catch (error) {
-      console.error("Login error:", error);
+    } catch (error: any) {
+      console.error("Forgot password error:", error);
+      toast.error(error?.message || "Failed to send reset link");
     }
   };
 
@@ -50,11 +51,11 @@ export default function forgotPasswordPage() {
     <div className="py-42 flex items-center justify-center px-4">
       <div className="w-full max-w-md rounded-2xl border dark:border-white/10 border-black/10 bg-black/10 dark:bg-white/10 p-8 backdrop-blur">
         <h1 className="text-3xl font-bold  mb-2">
-          Welcome Back
+          Forgot Password
         </h1>
 
         <p className="text-gray-400 mb-8">
-          Sign in to your account
+          Enter your email to receive a password reset link
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -74,11 +75,12 @@ export default function forgotPasswordPage() {
           </div>
 
 
-          <button aria-label="Sign In"
+          <button aria-label="Send Reset Link"
             type="submit"
+            disabled={isSubmitting}
             className={`w-full rounded-xl ${userColor} py-3 font-medium  disabled:opacity-50`}
           >
-            {isSubmitting ? 'Signing In...' : ' Sign In'}
+            {isSubmitting ? 'Sending...' : 'Send Reset Link'}
           </button>
         </form>
 

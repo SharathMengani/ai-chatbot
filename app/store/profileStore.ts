@@ -108,5 +108,6 @@ export const useProfileStore = create<ProfileState>((set, get) => ({
       user: null,
       error: null,
       loading: false,
+      fetched: false,
     }),
 }));

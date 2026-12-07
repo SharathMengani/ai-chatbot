@@ -17,7 +17,7 @@ export async function POST() {
 
         const newAccessToken = jwt.sign(
             { userId: decoded.userId },
-            process.env.ACCESS_SECRET!,
+            process.env.JWT_SECRET!,
             { expiresIn: "15m" }
         );
 

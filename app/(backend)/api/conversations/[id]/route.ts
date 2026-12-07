@@ -1,5 +1,6 @@
 import { getServerSession } from 'next-auth'
 
+import { authOptions } from '@/app/(backend)/lib/auth'
 import ChatHistory from '@/app/(backend)/models/ChatHistory'
 import { connectDB } from '@/app/(backend)/lib/mongodb'
 
@@ -16,7 +17,7 @@ export async function DELETE(
   try {
     await connectDB()
 
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
 
     // AUTH CHECK
     if (!session?.user?.email) {

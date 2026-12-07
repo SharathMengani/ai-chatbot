@@ -1,26 +1,36 @@
 import { connectDB } from "@/app/(backend)/lib/mongodb";
+import { authOptions } from "@/app/(backend)/lib/auth";
 import { User } from "@/app/(backend)/models/User";
+import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
 const bcrypt = await import("bcrypt");
 
 export async function POST(req: Request) {
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.email) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     await connectDB();
 
-    const { currentPassword, newPassword, userEmail } = await req.json();
+    const { currentPassword, newPassword } = await req.json();
 
-    if (!newPassword || !userEmail) {
+    if (!newPassword) {
       return NextResponse.json(
         {
-          error: "New password and user email are required",
+          error: "New password is required",
         },
         { status: 400 }
       );
     }
 
     const existingUser = await User.findOne({
-      email: userEmail,
+      email: session.user.email,
     });
 
     if (!existingUser) {

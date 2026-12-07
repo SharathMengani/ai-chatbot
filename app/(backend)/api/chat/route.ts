@@ -2,6 +2,7 @@
 import OpenAI from 'openai'
 import { getServerSession } from 'next-auth'
 
+import { authOptions } from '@/app/(backend)/lib/auth'
 import ChatHistory from '@/app/(backend)/models/ChatHistory'
 import { connectDB } from '@/app/(backend)/lib/mongodb'
 
@@ -15,7 +16,7 @@ export async function POST(req: Request) {
   try {
     await connectDB()
 
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
 
     // =================================================
     // AUTH CHECK
@@ -194,10 +195,12 @@ export async function POST(req: Request) {
       await ChatHistory.updateOne(
         {
           email: session.user.email,
-          'conversations._id':
-            conversationId,
-          'conversations.title':
-            'New Chat',
+          conversations: {
+            $elemMatch: {
+              _id: conversationId,
+              title: 'New Chat',
+            },
+          },
         },
         {
           $set: {
@@ -237,6 +240,32 @@ export async function POST(req: Request) {
     // =================================================
 
     try {
+      const chatDoc = await ChatHistory.findOne(
+        {
+          email: session.user.email,
+          'conversations._id': conversationId,
+        },
+        {
+          'conversations.$': 1,
+        }
+      )
+
+      const existingConversation = chatDoc?.conversations?.[0]
+      if (!existingConversation) {
+        return Response.json(
+          { error: 'Conversation not found' },
+          { status: 404 }
+        )
+      }
+
+      const historyMessages = (existingConversation.messages || [])
+        .filter((m: any) => m.role === 'user' || m.role === 'assistant')
+        .slice(-20)
+        .map((m: any) => ({
+          role: m.role as 'user' | 'assistant',
+          content: m.content as string,
+        }))
+
       const completion =
         await openai.chat.completions.create({
           model: 'gemini-2.5-flash',
@@ -247,6 +276,7 @@ export async function POST(req: Request) {
               content:
                 'You are a helpful AI assistant.',
             },
+            ...historyMessages,
             {
               role: 'user',
               content: message,

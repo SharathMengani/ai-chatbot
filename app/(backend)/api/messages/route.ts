@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth'
 
-
+import { authOptions } from '@/app/(backend)/lib/auth'
 import ChatHistory from '@/app/(backend)/models/ChatHistory'
 import { connectDB } from '../../lib/mongodb'
 
@@ -10,7 +10,7 @@ export async function GET() {
     await connectDB()
 
     // GET SESSION
-    const session = await getServerSession()
+    const session = await getServerSession(authOptions)
 
     // AUTH CHECK
     if (!session?.user?.email) {
